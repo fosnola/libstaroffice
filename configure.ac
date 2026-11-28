@@ -1,6 +1,6 @@
 # Process this file with autoconf to create configure.
 
-AC_PREREQ([2.72])
+AC_PREREQ([2.69])
 
 # ====================
 # Version informations
