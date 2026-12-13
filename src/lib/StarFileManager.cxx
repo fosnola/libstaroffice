@@ -317,7 +317,7 @@ bool StarFileManager::readOLEDirectory(std::shared_ptr<STOFFOLEParser> oleParser
     STOFF_DEBUG_MSG(("StarFileManager::readOLEDirectory: can not read an ole\n"));
     return false;
   }
-  ole->m_inUse=true;
+  STOFFOLEParser::OleDirectoryInUse inUse(ole);
   StarObject object(nullptr, oleParser, ole); // do we need password here ?
   if (object.getDocumentKind()==STOFFDocument::STOFF_K_CHART) {
     auto chart=std::make_shared<StarObjectChart>(object, false);
@@ -441,7 +441,6 @@ bool StarFileManager::readOLEDirectory(std::shared_ptr<STOFFOLEParser> oleParser
     if (content.getImageData(data,type))
       image.add(data, type);
   }
-  ole->m_inUse=false;
   return !image.isEmpty();
 }
 
