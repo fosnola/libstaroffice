@@ -60,6 +60,8 @@
 
 #include "StarFileManager.hxx"
 
+constexpr int MAX_OLE_NESTING = 1 << 4;
+
 /** Internal: the structures of a StarFileManager */
 namespace StarFileManagerInternal
 {
@@ -298,10 +300,20 @@ StarFileManager::~StarFileManager()
 {
 }
 
+//! returns the number of directories which are being read or sent, one for each nested object
+static int numDirectoriesInUse(STOFFOLEParser &oleParser)
+{
+  int res=0;
+  for (auto const &dir : oleParser.getDirectoryList()) {
+    if (dir && dir->m_inUse) ++res;
+  }
+  return res;
+}
+
 bool StarFileManager::readOLEDirectory(std::shared_ptr<STOFFOLEParser> oleParser, std::shared_ptr<STOFFOLEParser::OleDirectory> ole, STOFFEmbeddedObject &image, std::shared_ptr<StarObject> &res)
 {
   image=STOFFEmbeddedObject();
-  if (!oleParser || !ole || ole->m_inUse) {
+  if (!oleParser || !ole || ole->m_inUse || numDirectoriesInUse(*oleParser)>=MAX_OLE_NESTING) {
     STOFF_DEBUG_MSG(("StarFileManager::readOLEDirectory: can not read an ole\n"));
     return false;
   }
