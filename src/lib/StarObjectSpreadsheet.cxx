@@ -1865,11 +1865,11 @@ bool StarObjectSpreadsheet::readSCTable(StarZone &zone, StarObjectSpreadsheetInt
       bool ok=true;
       for (int i=0; i<=table.getMaxCols();) {
         uint16_t val;
-        *input>>rep >> val;
-        if (input->tell()>endDataPos) {
+        if (input->tell()+4>endDataPos) {
           ok=false;
           break;
         }
+        *input>>rep >> val;
         if (rep>1)
           f << val << "x" << rep << ",";
         else if (rep==1)
@@ -1884,11 +1884,11 @@ bool StarObjectSpreadsheet::readSCTable(StarZone &zone, StarObjectSpreadsheetInt
       f << "],col[flag]=[";
       for (int i=0; i<=table.getMaxCols();) {
         uint8_t flags;
-        *input>>rep >> flags;
-        if (input->tell()>endDataPos) {
+        if (input->tell()+3>endDataPos) {
           ok=false;
           break;
         }
+        *input>>rep >> flags;
         if (rep>1)
           f << int(flags) << "x" << (rep+1) << ",";
         else if (rep)
@@ -1898,11 +1898,11 @@ bool StarObjectSpreadsheet::readSCTable(StarZone &zone, StarObjectSpreadsheetInt
       f << "],row[height]=[";
       for (int i=0; i<=table.getMaxRows();) {
         uint16_t val;
-        *input>>rep >> val;
-        if (input->tell()>endDataPos) {
+        if (input->tell()+4>endDataPos) {
           ok=false;
           break;
         }
+        *input>>rep >> val;
         if (rep>1)
           f << val << "x" << (rep+1) << ",";
         else if (rep==1)
@@ -1915,11 +1915,11 @@ bool StarObjectSpreadsheet::readSCTable(StarZone &zone, StarObjectSpreadsheetInt
       f << "],row[flag]=[";
       for (int i=0; i<=table.getMaxRows();) {
         uint8_t flags;
-        *input>>rep >> flags;
-        if (input->tell()>endDataPos) {
+        if (input->tell()+3>endDataPos) {
           ok=false;
           break;
         }
+        *input>>rep >> flags;
         if (rep>1)
           f << int(flags) << "x" << (rep+1) << ",";
         else if (rep==1)
