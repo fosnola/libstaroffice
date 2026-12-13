@@ -137,7 +137,7 @@ struct SfxMultiRecord {
     std::stringstream s;
     if (m_headerType==2) {
       // fixed size
-      if (m_startPos+long(m_numRecord)*long(m_contentSize) > m_endPos) {
+      if (!m_contentSize || m_startPos+long(m_numRecord)*long(m_contentSize) > m_endPos) {
         STOFF_DEBUG_MSG(("StarItemPoolInternal::SfxMultiRecord::open: oops the number of record seems bad\n"));
         s << "##numRecord=" << m_numRecord << ",";
         if (m_contentSize && m_endPos>m_startPos)
@@ -1450,6 +1450,10 @@ bool StarItemPool::readV2(StarZone &zone, StarItemPool *master)
             ascii.addNote(f.str().c_str());
           }
           mRecord1.close("StarAttribute");
+          if (input->tell()>mRecord.getLastContentPosition()) {
+            STOFF_DEBUG_MSG(("StarItemPool::readV2: the attributes end after their record\n"));
+            break;
+          }
         }
       }
       else {
