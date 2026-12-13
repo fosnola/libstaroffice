@@ -52,6 +52,8 @@
 
 #include "StarItemPool.hxx"
 
+constexpr size_t MAX_STYLE_PARENTS = 1 << 8;
+
 /** Internal: the structures of a StarItemPool */
 namespace StarItemPoolInternal
 {
@@ -2203,7 +2205,7 @@ void StarItemPool::defineGraphicStyle(STOFFListenerPtr listener, librevenge::RVN
   state.m_frame.addTo(state.m_graphic.m_propertyList);
   state.m_graphic.m_propertyList.insert("style:display-name", styleName);
   if (!style->m_names[1].empty()) {
-    if (done.find(style->m_names[1])!=done.end()) {
+    if (done.find(style->m_names[1])!=done.end() || done.size()>=MAX_STYLE_PARENTS) {
       STOFF_DEBUG_MSG(("StarItemPool::defineGraphicStyle: oops find a look with %s", style->m_names[1].cstr()));
     }
     else {
@@ -2241,7 +2243,7 @@ void StarItemPool::defineParagraphStyle(STOFFListenerPtr listener, librevenge::R
   }
   state.m_paragraph.m_propertyList.insert("style:display-name", styleName);
   if (!style->m_names[1].empty()) {
-    if (done.find(style->m_names[1])!=done.end()) {
+    if (done.find(style->m_names[1])!=done.end() || done.size()>=MAX_STYLE_PARENTS) {
       STOFF_DEBUG_MSG(("StarItemPool::defineParagraphStyle: oops find a look with %s", style->m_names[1].cstr()));
     }
     else {
