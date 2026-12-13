@@ -137,6 +137,9 @@ bool STOFFPropertyHandlerEncoder::getData(librevenge::RVNGBinaryData &data)
   return true;
 }
 
+//! the most property lists that the decoder reads inside each other
+constexpr int MAX_PROPERTY_NESTING = 1 << 6;
+
 /* \brief Internal: the property decoder
  *
  * \note see STOFFPropertyHandlerEncoder for the format
@@ -237,10 +240,10 @@ protected:
   //
 
   //! low level: reads a property vector: number of properties list followed by list of properties list
-  bool readPropertyListVector(librevenge::RVNGInputStream &input, librevenge::RVNGPropertyListVector &vect)
+  bool readPropertyListVector(librevenge::RVNGInputStream &input, librevenge::RVNGPropertyListVector &vect, int depth)
   {
     long numElt;
-    if (!readLong(input, numElt)) return false;
+    if (depth>=MAX_PROPERTY_NESTING || !readLong(input, numElt)) return false;
 
     // each property list starts with its 4 byte count
     if (numElt < 0 || numElt > (m_dataSize-input.tell())/4) {
@@ -250,7 +253,7 @@ protected:
     }
     for (long i = 0; i < numElt; i++) {
       librevenge::RVNGPropertyList lists;
-      if (readPropertyList(input, lists)) {
+      if (readPropertyList(input, lists, depth+1)) {
         vect.append(lists);
         continue;
       }
@@ -261,7 +264,7 @@ protected:
   }
 
   //! low level: reads a property list: number of properties followed by list of properties
-  bool readPropertyList(librevenge::RVNGInputStream &input, librevenge::RVNGPropertyList &lists)
+  bool readPropertyList(librevenge::RVNGInputStream &input, librevenge::RVNGPropertyList &lists, int depth=0)
   {
     long numElt;
     if (!readLong(input, numElt)) return false;
@@ -288,7 +291,7 @@ protected:
       case 'v': {
         librevenge::RVNGString key;
         librevenge::RVNGPropertyListVector vect;
-        if (!readString(input, key) || key.empty() || !readPropertyListVector(input, vect)) {
+        if (!readString(input, key) || key.empty() || !readPropertyListVector(input, vect, depth)) {
           STOFF_DEBUG_MSG(("STOFFPropertyHandlerDecoder::readPropertyList: can not read propertyVector for child %ld\n", i));
           return false;
         }
