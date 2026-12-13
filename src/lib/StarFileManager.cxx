@@ -61,6 +61,7 @@
 #include "StarFileManager.hxx"
 
 constexpr int MAX_OLE_NESTING = 1 << 4;
+constexpr int MAX_OLE_READS = 1 << 6;
 
 /** Internal: the structures of a StarFileManager */
 namespace StarFileManagerInternal
@@ -313,10 +314,12 @@ static int numDirectoriesInUse(STOFFOLEParser &oleParser)
 bool StarFileManager::readOLEDirectory(std::shared_ptr<STOFFOLEParser> oleParser, std::shared_ptr<STOFFOLEParser::OleDirectory> ole, STOFFEmbeddedObject &image, std::shared_ptr<StarObject> &res)
 {
   image=STOFFEmbeddedObject();
-  if (!oleParser || !ole || ole->m_inUse || numDirectoriesInUse(*oleParser)>=MAX_OLE_NESTING) {
+  if (!oleParser || !ole || ole->m_inUse || ole->m_numReads>=MAX_OLE_READS ||
+      numDirectoriesInUse(*oleParser)>=MAX_OLE_NESTING) {
     STOFF_DEBUG_MSG(("StarFileManager::readOLEDirectory: can not read an ole\n"));
     return false;
   }
+  ++ole->m_numReads;
   STOFFOLEParser::OleDirectoryInUse inUse(ole);
   StarObject object(nullptr, oleParser, ole); // do we need password here ?
   if (object.getDocumentKind()==STOFFDocument::STOFF_K_CHART) {

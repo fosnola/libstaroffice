@@ -193,6 +193,7 @@ public:
       , m_clsName("")
       , m_clipName("")
       , m_parsed(false)
+      , m_numReads(0)
       , m_inUse(false) { }
     //! add a new base file
     void addNewBase(std::string const &base)
@@ -228,6 +229,8 @@ public:
     std::string m_clipName;
     /** a flag to know if the directory is parsed or not */
     bool m_parsed;
+    /** the number of times the directory was read as an embedded object */
+    int m_numReads;
     /** a flag to know if the directory is currently used */
     mutable bool m_inUse;
   };
