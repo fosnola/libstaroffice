@@ -104,6 +104,33 @@ struct Node {
     , m_childs()
   {
   }
+  //! destructor: releases the descendants in a loop, as the tree can be deep
+  ~Node()
+  {
+    std::vector<std::shared_ptr<Node> > toRelease;
+    toRelease.swap(m_childs);
+    while (!toRelease.empty()) {
+      auto node=std::move(toRelease.back());
+      toRelease.pop_back();
+      if (!node || node.use_count()!=1) continue;
+      for (auto &child : node->m_childs) toRelease.push_back(std::move(child));
+      node->m_childs.clear();
+    }
+  }
+  //! returns true if some descendant is more than maxDepth levels below this node
+  bool isDeeperThan(int maxDepth) const
+  {
+    std::vector<std::pair<Node const *, int> > toCheck(1, std::make_pair(this, 0));
+    while (!toCheck.empty()) {
+      auto const actual=toCheck.back();
+      toCheck.pop_back();
+      if (actual.second>maxDepth) return true;
+      for (auto const &child : actual.first->m_childs) {
+        if (child) toCheck.push_back(std::make_pair(child.get(), actual.second+1));
+      }
+    }
+    return false;
+  }
   //! operator<<
   friend std::ostream &operator<<(std::ostream &o, Node const &nd)
   {
@@ -134,6 +161,48 @@ struct Node {
   std::vector<std::shared_ptr<Node> > m_childs;
 };
 
+//! the most nested calls of the parsing functions that a formula can need
+constexpr int MaxNesting=256;
+//! the deepest tree of nodes that is converted
+constexpr int MaxTreeDepth=1024;
+
+//! the nesting of the calls of the parsing functions
+struct NestingState {
+  //! constructor
+  NestingState()
+    : m_level(0)
+    , m_tooDeep(false)
+  {
+  }
+  //! the number of nested calls
+  int m_level;
+  //! true once a formula has reached MaxNesting: the parsing then stops
+  bool m_tooDeep;
+};
+
+//! counts a nested call of the parser, and throws when there are too many
+struct NestingGuard {
+  //! constructor
+  explicit NestingGuard(NestingState &state)
+    : m_state(state)
+  {
+    if (m_state.m_level>=MaxNesting)
+      m_state.m_tooDeep=true;
+    if (m_state.m_tooDeep)
+      throw "NestingGuard: the formula is nested too deeply";
+    ++m_state.m_level;
+  }
+  //! destructor
+  ~NestingGuard()
+  {
+    --m_state.m_level;
+  }
+  NestingGuard(NestingGuard const &)=delete;
+  NestingGuard &operator=(NestingGuard const &)=delete;
+  //! the state
+  NestingState &m_state;
+};
+
 //! class to parse a StarMath string
 class Parser
 {
@@ -142,6 +211,7 @@ public:
   Parser()
     : m_dataList()
     , m_output()
+    , m_nesting()
 
     , m_fontSize(12)
     , m_bold(false)
@@ -505,6 +575,8 @@ protected:
   std::vector<LexerData> m_dataList;
   //! the output stream
   std::stringstream m_output;
+  //! the nesting of the calls of the parsing functions
+  mutable NestingState m_nesting;
   //! the current font size
   double m_fontSize;
   //! a flag to know if we are in bold or not
@@ -588,6 +660,8 @@ std::shared_ptr<Node> Parser::expr() const
       }
     }
     catch (...) {
+      if (m_nesting.m_tooDeep)
+        throw;
       pos=actPos;
     }
     if (pos!=actPos)
@@ -765,6 +839,7 @@ std::shared_ptr<Node> Parser::additionExpr(size_t &pos) const
 
 std::shared_ptr<Node> Parser::multiplicationExpr(size_t &position) const
 {
+  NestingGuard guard(m_nesting);
   auto actPos=position;
   auto lExpr=leftParenthesisExpr(position, [this](size_t &pos) {
     return this->multiplicationExpr(pos);
@@ -916,6 +991,7 @@ std::shared_ptr<Node> Parser::positionExpr(size_t &pos) const
 
 std::shared_ptr<Node> Parser::unaryOperatorExpr(size_t &pos, bool inPosition) const
 {
+  NestingGuard guard(m_nesting);
   auto actPos=pos;
   std::string spaces;
   ignoreSpaces(pos, spaces);
@@ -1122,6 +1198,7 @@ std::shared_ptr<Node> Parser::functionExpr(size_t &pos, bool inPosition) const
 
 std::shared_ptr<Node> Parser::parenthesisExpr(size_t &position) const
 {
+  NestingGuard guard(m_nesting);
   auto actPos=position;
   auto lExpr=leftParenthesisExpr(position, [this](size_t &pos) {
     return this->parenthesisExpr(pos);
@@ -1915,7 +1992,7 @@ bool Parser::parse(librevenge::RVNGString const &formula, librevenge::RVNGString
 
   try {
     auto node=expr();
-    if (node) {
+    if (node && !node->isDeeperThan(MaxTreeDepth)) {
       m_output.clear();
       m_output << "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\">";
       m_output << "<semantics>";
