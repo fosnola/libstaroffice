@@ -141,6 +141,7 @@ public:
     , m_xPositionSet()
     , m_columnWidthList()
     , m_rowToBoxMap()
+    , m_isSending(false)
   {
   }
   //! try use the xdimension to compute the final col positions
@@ -172,6 +173,27 @@ public:
   std::vector<float> m_columnWidthList;
   //! the list of row to box
   std::map<int, std::vector<StarTableInternal::TableBox *> > m_rowToBoxMap;
+  //! true while the table is sent
+  bool m_isSending;
+};
+
+//! marks a table as being sent for the lifetime of this object
+struct TableInSend {
+  //! constructor
+  explicit TableInSend(Table &table)
+    : m_table(table)
+  {
+    m_table.m_isSending=true;
+  }
+  //! destructor
+  ~TableInSend()
+  {
+    m_table.m_isSending=false;
+  }
+  TableInSend(TableInSend const &)=delete;
+  TableInSend &operator=(TableInSend const &)=delete;
+  //! the table
+  Table &m_table;
 };
 
 void TableBox::updatePosition(Table &table, StarState const &state, float xOrigin, STOFFVec2i const &RBpos)
@@ -583,6 +605,11 @@ bool StarTableInternal::Table::send(STOFFListenerPtr listener, StarState &state)
     STOFF_DEBUG_MSG(("StarTableInternal::Table::send: call without listener\n"));
     return false;
   }
+  if (m_isSending) {
+    STOFF_DEBUG_MSG(("StarTableInternal::Table::send: the table is already being sent\n"));
+    return false;
+  }
+  TableInSend inSend(*this);
   float percentMaxValue=0;
   StarState cState(state.m_global);
   STOFFTable table;
