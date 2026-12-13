@@ -325,7 +325,7 @@ protected:
     }
     unsigned long numRead;
     const unsigned char *dt = input.read(static_cast<unsigned long>(numC), numRead);
-    if (dt == nullptr || numRead != static_cast<unsigned long>(numC)) {
+    if (dt == nullptr || numRead != static_cast<unsigned long>(numC) || dt[numC-1] != 0) {
       STOFF_DEBUG_MSG(("STOFFPropertyHandlerDecoder::readString: can not read a string\n"));
       return false;
     }
