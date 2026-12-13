@@ -1059,6 +1059,7 @@ bool StarPAttributePrint::read(StarZone &zone, int /*vers*/, long endPos, StarOb
     STOFF_DEBUG_MSG(("StarPellAttribute::StarPAttributePrint::read: the number seems bad\n"));
     f << "###n=" << n << ",";
     ok=false;
+    n=0;
   }
   for (int i=0; i<int(n); ++i)
     m_tableList.push_back(int(input->readULong(2)));
