@@ -375,7 +375,7 @@ StarAttribute::~StarAttribute()
 
 void StarAttributeItemSet::addTo(StarState &state, std::set<StarAttribute const *> &done) const
 {
-  if (done.find(this)!=done.end()) {
+  if (done.find(this)!=done.end() || done.size()>=MAX_NESTED_ATTRIBUTES) {
     STOFF_DEBUG_MSG(("StarAttributeItemSet::addTo: find a cycle\n"));
     return;
   }
@@ -396,7 +396,7 @@ void StarAttributeItemSet::addTo(StarState &state, std::set<StarAttribute const 
 
 void StarAttributeItemSet::print(libstoff::DebugStream &o, std::set<StarAttribute const *> &done) const
 {
-  if (done.find(this)!=done.end()) {
+  if (done.find(this)!=done.end() || done.size()>=MAX_NESTED_ATTRIBUTES) {
     STOFF_DEBUG_MSG(("StarAttributeItemSet::print: find a cycle\n"));
     o << "###cycle[" << m_debugName << "]";
     return;
@@ -538,7 +538,7 @@ bool StarAttributeVoid::read(StarZone &zone, int /*vers*/, long /*endPos*/, Star
 
 bool StarAttributeItemSet::send(STOFFListenerPtr &listener, StarState &state, std::set<StarAttribute const *> &done) const
 {
-  if (done.find(this)!=done.end()) {
+  if (done.find(this)!=done.end() || done.size()>=MAX_NESTED_ATTRIBUTES) {
     STOFF_DEBUG_MSG(("StarAttributeItemSet::send: find a cycle\n"));
     return false;
   }

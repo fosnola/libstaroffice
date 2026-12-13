@@ -977,7 +977,7 @@ void StarCAttributeFontSize::addTo(StarState &state, std::set<StarAttribute cons
 
 void StarCAttributeCharFormat::addTo(StarState &state, std::set<StarAttribute const *> &done) const
 {
-  if (done.find(this) != done.end())
+  if (done.find(this) != done.end() || done.size()>=MAX_NESTED_ATTRIBUTES)
     return;
   done.insert(this);
   if (m_type==ATTR_TXT_CHARFMT) {

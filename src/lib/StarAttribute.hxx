@@ -58,6 +58,9 @@ class StarObject;
 class StarState;
 class StarZone;
 
+//! the most nested attributes that one attribute applies, sends or prints
+constexpr size_t MAX_NESTED_ATTRIBUTES = 1 << 8;
+
 //! virtual class used to store the different attribute
 class StarAttribute
 {
