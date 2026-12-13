@@ -993,7 +993,10 @@ std::shared_ptr<StarAttribute> StarItemPool::readAttribute(StarZone &zone, int w
     input->seek(endPos, librevenge::RVNG_SEEK_SET);
     return StarAttributeManager::getDummyAttribute();
   }
-  zone.openDummyRecord();
+  if (!zone.openDummyRecord()) {
+    zone.input()->seek(endPos, librevenge::RVNG_SEEK_SET);
+    return StarAttributeManager::getDummyAttribute();
+  }
   auto attribute=state->m_document.getAttributeManager()->readAttribute
                  (zone, state->m_idToAttributeList[size_t(which-state->m_verStart)], vers, endPos, state->m_document);
   zone.closeDummyRecord();

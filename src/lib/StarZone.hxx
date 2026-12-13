@@ -267,6 +267,8 @@ protected:
 
   //! try to read the record sizes
   bool readRecordSizes(long pos);
+  //! returns true if the open records have reached the nesting limit
+  bool isNestedTooDeeply() const;
   //! try to close a record
   bool closeRecord(unsigned char type, std::string const &debugName);
 

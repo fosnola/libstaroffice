@@ -344,6 +344,7 @@ bool StarZone::openSCHHeader()
 {
   long pos=m_input->tell();
   if (!m_input->checkPosition(pos+6)) return false;
+  if (isNestedTooDeeply()) return false;
   // schiocmp.cxx: SchIOHeader::SchIOHeader
   auto len=long(m_input->readULong(4));
   m_headerVersionStack.push(int(m_input->readULong(2)));
@@ -375,6 +376,7 @@ bool StarZone::openVersionCompatHeader()
 {
   long pos=m_input->tell();
   if (!m_input->checkPosition(pos+6)) return false;
+  if (isNestedTooDeeply()) return false;
   // vcompat.cxx: VersionCompat::VersionCompat
   m_headerVersionStack.push(int(m_input->readULong(2)));
   auto len=long(m_input->readULong(4));
@@ -406,10 +408,7 @@ bool StarZone::openSDRHeader(std::string &magic)
 {
   long pos=m_input->tell();
   if (!m_input->checkPosition(pos+4)) return false;
-  if (m_positionStack.size()>=MAX_RECORD_NESTING) {
-    STOFF_DEBUG_MSG(("StarZone::openSDRHeader: the record is nested too deeply\n"));
-    return false;
-  }
+  if (isNestedTooDeeply()) return false;
   // svdio.cxx: SdrIOHeader::Read
   magic="";
   for (int i=0; i<4; ++i) magic+=char(m_input->readULong(1));
@@ -448,8 +447,16 @@ bool StarZone::closeSDRHeader(std::string const &debugName)
 ////////////////////////////////////////////////////////////
 // record: open/close, read size
 ////////////////////////////////////////////////////////////
+bool StarZone::isNestedTooDeeply() const
+{
+  if (m_positionStack.size()<MAX_RECORD_NESTING) return false;
+  STOFF_DEBUG_MSG(("StarZone::isNestedTooDeeply: the record is nested too deeply\n"));
+  return true;
+}
+
 bool StarZone::openDummyRecord()
 {
+  if (isNestedTooDeeply()) return false;
   m_typeStack.push('@');
   if (!m_positionStack.empty())
     m_positionStack.push(m_positionStack.top());
@@ -462,6 +469,7 @@ bool StarZone::openRecord()
 {
   long pos=m_input->tell();
   if (!m_input->checkPosition(pos+4)) return false;
+  if (isNestedTooDeeply()) return false;
   unsigned long sz=m_input->readULong(4);
   long endPos=0;
 
@@ -490,6 +498,7 @@ bool StarZone::openSCRecord()
 {
   long pos=m_input->tell();
   if (!m_input->checkPosition(pos+4)) return false;
+  if (isNestedTooDeeply()) return false;
   unsigned long sz=m_input->readULong(4);
   long endPos=0;
 
@@ -514,10 +523,7 @@ bool StarZone::openSWRecord(unsigned char &type)
 {
   long pos=m_input->tell();
   if (!m_input->checkPosition(pos+4)) return false;
-  if (m_positionStack.size()>=MAX_RECORD_NESTING) {
-    STOFF_DEBUG_MSG(("StarZone::openSWRecord: the record is nested too deeply\n"));
-    return false;
-  }
+  if (isNestedTooDeeply()) return false;
   unsigned long val=m_input->readULong(4);
   type=static_cast<unsigned char>(val&0xff);
   if (!type) {
@@ -567,6 +573,7 @@ bool StarZone::openSfxRecord(unsigned char &type)
 {
   long pos=m_input->tell();
   if (!m_input->checkPosition(pos+4)) return false;
+  if (isNestedTooDeeply()) return false;
   // filerec.cxx SfxMiniRecordReader::SfxMiniRecordReader
   unsigned long val=m_input->readULong(4);
   type=static_cast<unsigned char>(val&0xff);
