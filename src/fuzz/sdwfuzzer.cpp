@@ -30,16 +30,16 @@
 #include <cstdint>
 #include <cstdlib>
 
-#include <librevenge-generators/RVNGDummyTextGenerator.h>
-
 #include <librevenge-stream/librevenge-stream.h>
 
 #include <libstaroffice/libstaroffice.hxx>
 
+#include "embeddedobject.hxx"
+
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 {
   librevenge::RVNGStringStream input(data, size);
-  librevenge::RVNGDummyTextGenerator generator;
+  DecodingTextGenerator generator;
   STOFFDocument::parse(&input, &generator);
   return 0;
 }

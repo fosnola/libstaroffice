@@ -16,19 +16,23 @@ commonfuzzer_ldadd = \
 sdafuzzer_LDADD = $(commonfuzzer_ldadd)
 
 sdafuzzer_SOURCES = \
-	sdafuzzer.cpp
+	sdafuzzer.cpp \
+	embeddedobject.hxx
 
 sdcfuzzer_LDADD = $(commonfuzzer_ldadd)
 
 sdcfuzzer_SOURCES = \
-	sdcfuzzer.cpp
+	sdcfuzzer.cpp \
+	embeddedobject.hxx
 
 sddfuzzer_LDADD = $(commonfuzzer_ldadd)
 
 sddfuzzer_SOURCES = \
-	sddfuzzer.cpp
+	sddfuzzer.cpp \
+	embeddedobject.hxx
 
 sdwfuzzer_LDADD = $(commonfuzzer_ldadd)
 
 sdwfuzzer_SOURCES = \
-	sdwfuzzer.cpp
+	sdwfuzzer.cpp \
+	embeddedobject.hxx
