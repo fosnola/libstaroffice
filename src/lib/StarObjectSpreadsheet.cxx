@@ -1875,7 +1875,7 @@ bool StarObjectSpreadsheet::readSCTable(StarZone &zone, StarObjectSpreadsheetInt
         else if (rep==1)
           f << val << ",";
         for (int j=0; j<int(rep); ++j) {
-          if (i+j>int(rep)+table.getMaxCols())
+          if (i+j>table.getMaxCols())
             break;
           table.m_colWidthList.push_back(int(val));
         }
