@@ -627,6 +627,9 @@ bool StarTableInternal::Table::send(STOFFListenerPtr listener, StarState &state)
     else if (cState.m_frame.m_position.m_size[0]>0)
       table.m_propertyList.insert("style:width", double(cState.m_frame.m_position.m_size[0]), librevenge::RVNG_POINT);
   }
+  m_xPositionSet.clear();
+  m_columnWidthList.clear();
+  m_rowToBoxMap.clear();
   m_xPositionSet.insert(0);
   for (auto line : m_lineList) {
     if (!line) continue;
