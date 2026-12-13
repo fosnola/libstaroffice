@@ -581,7 +581,8 @@ bool StarGraphicStruct::StarGraphic::read(StarZone &zone, long endPos)
       pos=input->tell();
       f.str("");
       f << "SDRGraphic:native";
-      if (!zone.openVersionCompatHeader()) {
+      bool const headerOpened=zone.openVersionCompatHeader();
+      if (!headerOpened) {
         STOFF_DEBUG_MSG(("StarGraphicStruct::StarGraphic::read: can not open version compat header\n"));
         f << "###vCompat,";
         ok=false;
@@ -602,7 +603,7 @@ bool StarGraphicStruct::StarGraphic::read(StarZone &zone, long endPos)
       if (input->tell()!=endZone && input->tell()!=pos)
         ascFile.addDelimiter(input->tell(),'|');
       input->seek(endZone, librevenge::RVNG_SEEK_SET);
-      zone.closeVersionCompatHeader("SDRGraphic");
+      if (headerOpened) zone.closeVersionCompatHeader("SDRGraphic");
       if (ok && size>0 && input->tell()+size<=lastPos) {
         ascFile.addPos(pos);
         ascFile.addNote(f.str().c_str());
